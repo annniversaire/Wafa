@@ -87,7 +87,12 @@ footer{text-align:center;color:#7883ac;font-size:10px;letter-spacing:.15em;paddi
 #winStage2 .person-speech{position:absolute;z-index:20;top:24%;left:50%;width:max-content;max-width:min(340px,88vw);margin:0;padding:12px 18px;border:1px solid #ffd66e99;border-radius:16px;background:linear-gradient(135deg,#18213e,#292044);color:#fff;font-family:Georgia,serif;font-size:clamp(13px,1.5vw,17px);line-height:1.5;text-align:center;box-shadow:0 8px 24px #0008;transform:translate(0,-50%);pointer-events:none}
 #winStage2 .person-speech:not([hidden]){animation:speechPop .42s cubic-bezier(.2,.8,.2,1) both}
 #winStage2 .person-speech::before{content:"";position:absolute;top:50%;left:-7px;width:13px;height:13px;background:#1b2140;border-left:1px solid #ffd66e99;border-bottom:1px solid #ffd66e99;transform:translateY(-50%) rotate(45deg)}
+/* Pour les personnages du centre et de droite, la bulle s'ouvre vers la gauche. */
+#winStage2 .person-speech.speech-left{transform:translate(-100%,-50%)}
+#winStage2 .person-speech.speech-left::before{left:auto;right:-7px;border:0;border-top:1px solid #ffd66e99;border-right:1px solid #ffd66e99;transform:translateY(-50%) rotate(45deg)}
+#winStage2 .person-speech.speech-left:not([hidden]){animation:speechPopLeft .42s cubic-bezier(.2,.8,.2,1) both}
 @keyframes speechPop{from{opacity:0;transform:translate(0,-42%) scale(.96)}to{opacity:1;transform:translate(0,-50%) scale(1)}}
+@keyframes speechPopLeft{from{opacity:0;transform:translate(-100%,-42%) scale(.96)}to{opacity:1;transform:translate(-100%,-50%) scale(1)}}
 /* Les messages et le titre restent cachés jusqu'à la révélation des 3 personnes. */
 #winStage2:not(.all-people-revealed) .love-message,
 #winStage2:not(.all-people-revealed) .birthday-title{visibility:hidden;opacity:0}
@@ -138,7 +143,7 @@ footer{text-align:center;color:#7883ac;font-size:10px;letter-spacing:.15em;paddi
 <p>Bienvenue dans <b style="color:#65f4e5">LEVEL 26</b> ! Aujourd’hui, pas de tickets à traiter, pas de réunions interminables, pas de AZURE et surtout… pas de message de Mélanie : « tu as deux minutes stp ? » 😁, on te couvre ! <br><br>Ta mission, si tu l’acceptes : attraper la joie, le bonheur et les cœurs qui apparaissent sur ton chemin. esquive les rides, le stress, les factures, la fatigue, Mélanie, le mal de dos, les impôts, l'harissa … et débloque ta surprise d’anniversaire.<br><br>Utilise les flèches du clavier ⬅️⬆️➡️</p>
 <p style="color:#65f4e5;font-weight:800">OBJECTIF : récupérer 10 points positifs. Tu as 7 vies !</p><button class="action" id="go">J’accepte la mission ! 💪</button></div></div>
 <div class="overlay hidden" id="win"><div class="modal win-modal">
- <div class="win-progress"><span id="winStep">MISSION ACCOMPLIE</span><span>✦ ✦ ✦</span></div>
+ <div class="win-progress"><span id="winStep">31 MARS 2027</span><span>✦ ✦ ✦</span></div>
  <div id="winStage1" class="win-stage"><div class="win-icon">🏆</div><div class="eyebrow">MISSION ACCOMPLIE</div><h2>BRAVO, CHAMPIONNE !</h2><p>Tu as esquivé les rides, le stress, les factures, la fatigue, Mélanie et les impôts ! À 26 ans, tu es une guerrière 😁</p><div class="leave-result"><div><strong id="winCP">5</strong><small>JOIE & BONHEUR😂</small></div><div><strong id="winRTT">5</strong><small>CŒURS 💖</small></div><div><strong id="winTotal">10</strong><small>POINTS POSITIFS</small></div></div><p class="win-small"> 👇 </p><button class="action" id="winContinue1">Débloquer le niveau 27 ✨</button></div>
  <div id="winStage3" class="win-stage hidden"><div class="win-icon"></div><div class="eyebrow"></div><h2></h2>
  <p></p><div class="birthday-title"><br><span></span></div>
@@ -377,7 +382,7 @@ let winTimers=[];
 function clearWinTimers(){winTimers.forEach(t=>clearTimeout(t));winTimers=[]}
 function showWinStage(n){
  ['winStage1','winStage2','winStage3'].forEach((id,i)=>$(id).classList.toggle('hidden',i!==n-1));
- $('winStep').textContent=['MISSION ACCOMPLIE','NIVEAU 27 DÉBLOQUÉ - RÉVÉLATION FINALE','MESSAGE DE L’ÉQUIPE'][n-1];
+ $('winStep').textContent=['31 MARS 2027','NIVEAU 27 DÉBLOQUÉ - RÉVÉLATION FINALE','MESSAGE DE L’ÉQUIPE'][n-1];
 }
 function win(){
  resetPersonReveals();
@@ -428,8 +433,15 @@ function showPersonSpeech(button){
  speech.hidden=false;
  speech.textContent=button.getAttribute('data-person-message')||'';
  const peopleBox=stage.querySelector('.reveal-people');
- const rightEdge=button.offsetLeft+button.offsetWidth;
- speech.style.left=(rightEdge/peopleBox.clientWidth*100)+'%';
+ const people=[...stage.querySelectorAll('[data-person-reveal]')];
+ const personIndex=people.indexOf(button);
+ const openToLeft=personIndex===1||personIndex===2;
+ speech.classList.toggle('speech-left',openToLeft);
+ const anchor=openToLeft?button.offsetLeft:button.offsetLeft+button.offsetWidth;
+ // Limite la largeur à l'espace réellement disponible à gauche du personnage.
+ speech.style.maxWidth=openToLeft?`min(340px, ${Math.max(120,anchor-12)}px)`:'';
+ speech.style.boxSizing='border-box';
+ speech.style.left=(anchor/peopleBox.clientWidth*100)+'%';
  speech.style.animation='none';
  void speech.offsetWidth;
  speech.style.animation='';
